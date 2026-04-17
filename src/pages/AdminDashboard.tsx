@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   createCandidate,
@@ -7,8 +7,15 @@ import {
   getResults,
   getVoters,
 } from '../services/authService';
+import '../styles/admin-dashboard.css';
+import AdminHeader from '../components/admin/AdminHeader';
+import AdminSidebar from '../components/admin/AdminSidebar';
+import DashboardSummary from '../components/admin/DashboardSummary';
+import VotersModule from '../components/admin/VotersModule';
+import CandidatesModule from '../components/admin/CandidatesModule';
+import ResultsModule from '../components/admin/ResultsModule';
 
-interface Voter {
+export interface Voter {
   id: number;
   nombres: string;
   apellidos: string;
@@ -18,7 +25,7 @@ interface Voter {
   activo: boolean;
 }
 
-interface Candidate {
+export interface Candidate {
   id: number;
   nombre: string;
   partido: string;
@@ -26,52 +33,44 @@ interface Candidate {
   activo: boolean;
 }
 
-interface VoteResult {
+export interface VoteResult {
   candidateId: number;
   nombre: string;
   partido: string;
   totalVotes: number;
 }
 
+type AdminSection = 'resumen' | 'votantes' | 'candidatos' | 'resultados';
+
 function AdminDashboard() {
   const navigate = useNavigate();
 
-  const [nombres, setNombres] = useState('');
-  const [apellidos, setApellidos] = useState('');
-  const [carnet, setCarnet] = useState('');
-  const [fechaNacimiento, setFechaNacimiento] = useState('');
-
-  const [candidateNombre, setCandidateNombre] = useState('');
-  const [candidatePartido, setCandidatePartido] = useState('');
-  const [candidateFotoUrl, setCandidateFotoUrl] = useState('');
+  const [activeSection, setActiveSection] = useState<AdminSection>('resumen');
 
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+
+  const [loadingAction, setLoadingAction] = useState(false);
+  const [loadingVoters, setLoadingVoters] = useState(true);
+  const [loadingCandidates, setLoadingCandidates] = useState(true);
+  const [loadingResults, setLoadingResults] = useState(true);
 
   const [voters, setVoters] = useState<Voter[]>([]);
-  const [loadingVoters, setLoadingVoters] = useState(true);
-
   const [candidates, setCandidates] = useState<Candidate[]>([]);
-  const [loadingCandidates, setLoadingCandidates] = useState(true);
-
   const [results, setResults] = useState<VoteResult[]>([]);
-  const [loadingResults, setLoadingResults] = useState(true);
+
+  const getToken = () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      throw new Error('No hay sesión activa');
+    }
+    return token;
+  };
 
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     navigate('/', { replace: true });
-  };
-
-  const getToken = () => {
-    const token = localStorage.getItem('token');
-
-    if (!token) {
-      throw new Error('No hay sesión activa');
-    }
-
-    return token;
   };
 
   const loadVoters = async () => {
@@ -81,9 +80,9 @@ function AdminDashboard() {
       const data = await getVoters(token);
       setVoters(data);
     } catch (err) {
-      const message =
+      const msg =
         err instanceof Error ? err.message : 'Error al cargar votantes';
-      setError(message);
+      setError(msg);
     } finally {
       setLoadingVoters(false);
     }
@@ -96,9 +95,9 @@ function AdminDashboard() {
       const data = await getCandidates(token);
       setCandidates(data);
     } catch (err) {
-      const message =
+      const msg =
         err instanceof Error ? err.message : 'Error al cargar candidatos';
-      setError(message);
+      setError(msg);
     } finally {
       setLoadingCandidates(false);
     }
@@ -111,9 +110,9 @@ function AdminDashboard() {
       const data = await getResults(token);
       setResults(data);
     } catch (err) {
-      const message =
+      const msg =
         err instanceof Error ? err.message : 'Error al cargar resultados';
-      setError(message);
+      setError(msg);
     } finally {
       setLoadingResults(false);
     }
@@ -125,290 +124,129 @@ function AdminDashboard() {
     void loadResults();
   }, []);
 
-  const handleCreateVoter = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setMessage('');
-    setError('');
-    setLoading(true);
-
+  const handleCreateVoter = async (payload: {
+    nombres: string;
+    apellidos: string;
+    carnet: string;
+    fechaNacimiento: string;
+  }) => {
     try {
-      const token = getToken();
+      setLoadingAction(true);
+      setError('');
+      setMessage('');
 
-      const data = await createVoter(token, {
-        nombres,
-        apellidos,
-        carnet,
-        fechaNacimiento,
-      });
+      const token = getToken();
+      const data = await createVoter(token, payload);
 
       setMessage(data.message);
-      setNombres('');
-      setApellidos('');
-      setCarnet('');
-      setFechaNacimiento('');
       await loadVoters();
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Error inesperado';
-      setError(message);
+      const msg = err instanceof Error ? err.message : 'Error al registrar votante';
+      setError(msg);
     } finally {
-      setLoading(false);
+      setLoadingAction(false);
     }
   };
 
-  const handleCreateCandidate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setMessage('');
-    setError('');
-    setLoading(true);
-
+  const handleCreateCandidate = async (payload: {
+    nombre: string;
+    partido: string;
+    fotoUrl?: string;
+  }) => {
     try {
-      const token = getToken();
+      setLoadingAction(true);
+      setError('');
+      setMessage('');
 
-      const data = await createCandidate(token, {
-        nombre: candidateNombre,
-        partido: candidatePartido,
-        fotoUrl: candidateFotoUrl || undefined,
-      });
+      const token = getToken();
+      const data = await createCandidate(token, payload);
 
       setMessage(data.message);
-      setCandidateNombre('');
-      setCandidatePartido('');
-      setCandidateFotoUrl('');
       await loadCandidates();
       await loadResults();
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Error inesperado';
-      setError(message);
+      const msg = err instanceof Error ? err.message : 'Error al registrar candidato';
+      setError(msg);
     } finally {
-      setLoading(false);
+      setLoadingAction(false);
     }
   };
 
+  const totalVotes = useMemo(
+    () => results.reduce((acc, item) => acc + item.totalVotes, 0),
+    [results],
+  );
+
+  const activeCandidates = useMemo(
+    () => candidates.filter((candidate) => candidate.activo).length,
+    [candidates],
+  );
+
   return (
-    <div style={{ maxWidth: 1000, margin: '40px auto' }}>
-      <h1>Panel del Administrador</h1>
+    <div className="admin-shell">
+      <AdminSidebar
+        activeSection={activeSection}
+        onChangeSection={setActiveSection}
+        onLogout={handleLogout}
+      />
 
-      <button onClick={handleLogout} style={{ marginBottom: 20 }}>
-        Cerrar sesión
-      </button>
+      <main className="admin-main">
+        <AdminHeader
+          title="Panel administrativo"
+          subtitle="Gestiona votantes, candidatos y resultados del proceso electoral."
+        />
 
-      {message && <p style={{ color: 'green' }}>{message}</p>}
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+        {(message || error) && (
+          <div className="admin-alerts">
+            {message && <div className="alert success">{message}</div>}
+            {error && <div className="alert error">{error}</div>}
+          </div>
+        )}
 
-      <h2>Registrar votante</h2>
+        {activeSection === 'resumen' && (
+          <div className="admin-content">
+            <DashboardSummary
+              totalVoters={voters.length}
+              totalCandidates={candidates.length}
+              activeCandidates={activeCandidates}
+              totalVotes={totalVotes}
+              loading={loadingVoters || loadingCandidates || loadingResults}
+            />
+          </div>
+        )}
 
-      <form onSubmit={handleCreateVoter} style={{ marginBottom: 32 }}>
-        <div style={{ marginBottom: 12 }}>
-          <label>Nombres</label>
-          <input
-            type="text"
-            value={nombres}
-            onChange={(e) => setNombres(e.target.value)}
-            style={{ display: 'block', width: '100%' }}
-          />
-        </div>
+        {activeSection === 'votantes' && (
+          <div className="admin-content">
+            <VotersModule
+              voters={voters}
+              loading={loadingVoters}
+              loadingAction={loadingAction}
+              onCreateVoter={handleCreateVoter}
+            />
+          </div>
+        )}
 
-        <div style={{ marginBottom: 12 }}>
-          <label>Apellidos</label>
-          <input
-            type="text"
-            value={apellidos}
-            onChange={(e) => setApellidos(e.target.value)}
-            style={{ display: 'block', width: '100%' }}
-          />
-        </div>
+        {activeSection === 'candidatos' && (
+          <div className="admin-content">
+            <CandidatesModule
+              candidates={candidates}
+              loading={loadingCandidates}
+              loadingAction={loadingAction}
+              onCreateCandidate={handleCreateCandidate}
+            />
+          </div>
+        )}
 
-        <div style={{ marginBottom: 12 }}>
-          <label>Carnet</label>
-          <input
-            type="text"
-            value={carnet}
-            onChange={(e) => setCarnet(e.target.value)}
-            style={{ display: 'block', width: '100%' }}
-          />
-        </div>
-
-        <div style={{ marginBottom: 12 }}>
-          <label>Fecha de nacimiento</label>
-          <input
-            type="date"
-            value={fechaNacimiento}
-            onChange={(e) => setFechaNacimiento(e.target.value)}
-            style={{ display: 'block', width: '100%' }}
-          />
-        </div>
-
-        <button type="submit" disabled={loading}>
-          {loading ? 'Registrando...' : 'Registrar votante'}
-        </button>
-      </form>
-
-      <h2>Lista de votantes</h2>
-
-      {loadingVoters ? (
-        <p>Cargando votantes...</p>
-      ) : voters.length === 0 ? (
-        <p>No hay votantes registrados.</p>
-      ) : (
-        <table
-          style={{
-            width: '100%',
-            borderCollapse: 'collapse',
-            marginBottom: 32,
-          }}
-        >
-          <thead>
-            <tr>
-              <th style={{ border: '1px solid #ccc', padding: 8 }}>ID</th>
-              <th style={{ border: '1px solid #ccc', padding: 8 }}>Nombres</th>
-              <th style={{ border: '1px solid #ccc', padding: 8 }}>Apellidos</th>
-              <th style={{ border: '1px solid #ccc', padding: 8 }}>Carnet</th>
-              <th style={{ border: '1px solid #ccc', padding: 8 }}>Nacimiento</th>
-              <th style={{ border: '1px solid #ccc', padding: 8 }}>Activo</th>
-            </tr>
-          </thead>
-          <tbody>
-            {voters.map((voter) => (
-              <tr key={voter.id}>
-                <td style={{ border: '1px solid #ccc', padding: 8 }}>{voter.id}</td>
-                <td style={{ border: '1px solid #ccc', padding: 8 }}>{voter.nombres}</td>
-                <td style={{ border: '1px solid #ccc', padding: 8 }}>{voter.apellidos}</td>
-                <td style={{ border: '1px solid #ccc', padding: 8 }}>{voter.carnet}</td>
-                <td style={{ border: '1px solid #ccc', padding: 8 }}>
-                  {voter.fechaNacimiento}
-                </td>
-                <td style={{ border: '1px solid #ccc', padding: 8 }}>
-                  {voter.activo ? 'Sí' : 'No'}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      <h2>Registrar candidato</h2>
-
-      <form onSubmit={handleCreateCandidate} style={{ marginBottom: 32 }}>
-        <div style={{ marginBottom: 12 }}>
-          <label>Nombre del candidato</label>
-          <input
-            type="text"
-            value={candidateNombre}
-            onChange={(e) => setCandidateNombre(e.target.value)}
-            style={{ display: 'block', width: '100%' }}
-          />
-        </div>
-
-        <div style={{ marginBottom: 12 }}>
-          <label>Partido</label>
-          <input
-            type="text"
-            value={candidatePartido}
-            onChange={(e) => setCandidatePartido(e.target.value)}
-            style={{ display: 'block', width: '100%' }}
-          />
-        </div>
-
-        <div style={{ marginBottom: 12 }}>
-          <label>URL de foto</label>
-          <input
-            type="text"
-            value={candidateFotoUrl}
-            onChange={(e) => setCandidateFotoUrl(e.target.value)}
-            style={{ display: 'block', width: '100%' }}
-          />
-        </div>
-
-        <button type="submit" disabled={loading}>
-          {loading ? 'Registrando...' : 'Registrar candidato'}
-        </button>
-      </form>
-
-      <h2>Lista de candidatos</h2>
-
-      {loadingCandidates ? (
-        <p>Cargando candidatos...</p>
-      ) : candidates.length === 0 ? (
-        <p>No hay candidatos registrados.</p>
-      ) : (
-        <table
-          style={{
-            width: '100%',
-            borderCollapse: 'collapse',
-            marginBottom: 32,
-          }}
-        >
-          <thead>
-            <tr>
-              <th style={{ border: '1px solid #ccc', padding: 8 }}>ID</th>
-              <th style={{ border: '1px solid #ccc', padding: 8 }}>Nombre</th>
-              <th style={{ border: '1px solid #ccc', padding: 8 }}>Partido</th>
-              <th style={{ border: '1px solid #ccc', padding: 8 }}>Foto</th>
-              <th style={{ border: '1px solid #ccc', padding: 8 }}>Activo</th>
-            </tr>
-          </thead>
-          <tbody>
-            {candidates.map((candidate) => (
-              <tr key={candidate.id}>
-                <td style={{ border: '1px solid #ccc', padding: 8 }}>{candidate.id}</td>
-                <td style={{ border: '1px solid #ccc', padding: 8 }}>{candidate.nombre}</td>
-                <td style={{ border: '1px solid #ccc', padding: 8 }}>{candidate.partido}</td>
-                <td style={{ border: '1px solid #ccc', padding: 8 }}>
-                  {candidate.fotoUrl ? (
-                    <a href={candidate.fotoUrl} target="_blank" rel="noreferrer">
-                      Ver foto
-                    </a>
-                  ) : (
-                    'Sin foto'
-                  )}
-                </td>
-                <td style={{ border: '1px solid #ccc', padding: 8 }}>
-                  {candidate.activo ? 'Sí' : 'No'}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      <h2>Resultados</h2>
-
-      {loadingResults ? (
-        <p>Cargando resultados...</p>
-      ) : results.length === 0 ? (
-        <p>Aún no hay votos registrados.</p>
-      ) : (
-        <table
-          style={{
-            width: '100%',
-            borderCollapse: 'collapse',
-            marginBottom: 32,
-          }}
-        >
-          <thead>
-            <tr>
-              <th style={{ border: '1px solid #ccc', padding: 8 }}>ID Candidato</th>
-              <th style={{ border: '1px solid #ccc', padding: 8 }}>Nombre</th>
-              <th style={{ border: '1px solid #ccc', padding: 8 }}>Partido</th>
-              <th style={{ border: '1px solid #ccc', padding: 8 }}>Total votos</th>
-            </tr>
-          </thead>
-          <tbody>
-            {results.map((result) => (
-              <tr key={result.candidateId}>
-                <td style={{ border: '1px solid #ccc', padding: 8 }}>
-                  {result.candidateId}
-                </td>
-                <td style={{ border: '1px solid #ccc', padding: 8 }}>{result.nombre}</td>
-                <td style={{ border: '1px solid #ccc', padding: 8 }}>{result.partido}</td>
-                <td style={{ border: '1px solid #ccc', padding: 8 }}>
-                  {result.totalVotes}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+        {activeSection === 'resultados' && (
+          <div className="admin-content">
+            <ResultsModule
+              results={results}
+              loading={loadingResults}
+              totalVotes={totalVotes}
+            />
+          </div>
+        )}
+      </main>
     </div>
   );
 }

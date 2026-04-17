@@ -5,8 +5,13 @@ import {
   getMyVote,
   voteCandidate,
 } from '../services/authService';
+import '../styles/voter-dashboard.css';
+import VoterHeader from '../components/voter/VoterHeader';
+import VoterSidebar from '../components/voter/VoterSidebar';
+import VoteStatusCard from '../components/voter/VoteStatusCard';
+import CandidatesVotingModule from '../components/voter/CandidatesVotingModule';
 
-interface Candidate {
+export interface Candidate {
   id: number;
   nombre: string;
   partido: string;
@@ -14,7 +19,7 @@ interface Candidate {
   activo: boolean;
 }
 
-interface MyVoteResponse {
+export interface MyVoteResponse {
   hasVote: boolean;
   vote: {
     id: number;
@@ -28,9 +33,12 @@ interface MyVoteResponse {
   } | null;
 }
 
+type VoterSection = 'estado' | 'candidatos';
+
 function VoterDashboard() {
   const navigate = useNavigate();
 
+  const [activeSection, setActiveSection] = useState<VoterSection>('estado');
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [myVote, setMyVote] = useState<MyVoteResponse | null>(null);
   const [loadingCandidates, setLoadingCandidates] = useState(true);
@@ -62,9 +70,9 @@ function VoterDashboard() {
       const data = await getCandidates(token);
       setCandidates(data);
     } catch (err) {
-      const message =
+      const msg =
         err instanceof Error ? err.message : 'Error al cargar candidatos';
-      setError(message);
+      setError(msg);
     } finally {
       setLoadingCandidates(false);
     }
@@ -77,9 +85,9 @@ function VoterDashboard() {
       const data = await getMyVote(token);
       setMyVote(data);
     } catch (err) {
-      const message =
+      const msg =
         err instanceof Error ? err.message : 'Error al obtener tu voto';
-      setError(message);
+      setError(msg);
     } finally {
       setLoadingMyVote(false);
     }
@@ -107,139 +115,52 @@ function VoterDashboard() {
 
       setMessage(data.message);
       await loadMyVote();
+      setActiveSection('estado');
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Error al votar';
-      setError(message);
+      const msg = err instanceof Error ? err.message : 'Error al votar';
+      setError(msg);
     } finally {
       setLoadingVote(false);
     }
   };
 
-  const hasVote = myVote?.hasVote ?? false;
-
   return (
-    <div style={{ maxWidth: 1000, margin: '40px auto' }}>
-      <h1>Panel del Votante</h1>
+    <div className="voter-shell">
+      <VoterSidebar
+        activeSection={activeSection}
+        onChangeSection={setActiveSection}
+        onLogout={handleLogout}
+      />
 
-      <button onClick={handleLogout} style={{ marginBottom: 20 }}>
-        Cerrar sesión
-      </button>
+      <main className="voter-main">
+        <VoterHeader
+          title="Panel del votante"
+          subtitle="Consulta tu estado de votación y emite tu voto de manera segura."
+        />
 
-      {message && <p style={{ color: 'green' }}>{message}</p>}
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-
-      <section style={{ marginBottom: 32 }}>
-        <h2>Estado de tu voto</h2>
-
-        {loadingMyVote ? (
-          <p>Verificando tu voto...</p>
-        ) : hasVote && myVote?.vote ? (
-          <div
-            style={{
-              border: '1px solid #ccc',
-              padding: 16,
-              borderRadius: 8,
-            }}
-          >
-            <p>
-              <strong>Ya emitiste tu voto.</strong>
-            </p>
-            <p>
-              Candidato elegido: <strong>{myVote.vote.candidate.nombre}</strong>
-            </p>
-            <p>
-              Partido: <strong>{myVote.vote.candidate.partido}</strong>
-            </p>
-            <p>
-              Fecha del voto:{' '}
-              <strong>
-                {new Date(myVote.vote.createdAt).toLocaleString()}
-              </strong>
-            </p>
-          </div>
-        ) : (
-          <p>Aún no has emitido tu voto.</p>
-        )}
-      </section>
-
-      <section>
-        <h2>Candidatos</h2>
-
-        {loadingCandidates ? (
-          <p>Cargando candidatos...</p>
-        ) : candidates.length === 0 ? (
-          <p>No hay candidatos registrados.</p>
-        ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-              gap: 16,
-            }}
-          >
-            {candidates.map((candidate) => (
-              <div
-                key={candidate.id}
-                style={{
-                  border: '1px solid #ccc',
-                  borderRadius: 8,
-                  padding: 16,
-                }}
-              >
-                {candidate.fotoUrl ? (
-                  <img
-                    src={candidate.fotoUrl}
-                    alt={candidate.nombre}
-                    style={{
-                      width: '100%',
-                      height: 180,
-                      objectFit: 'cover',
-                      borderRadius: 8,
-                      marginBottom: 12,
-                    }}
-                  />
-                ) : (
-                  <div
-                    style={{
-                      width: '100%',
-                      height: 180,
-                      borderRadius: 8,
-                      marginBottom: 12,
-                      border: '1px dashed #ccc',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    Sin foto
-                  </div>
-                )}
-
-                <h3 style={{ marginTop: 0 }}>{candidate.nombre}</h3>
-                <p>
-                  <strong>Partido:</strong> {candidate.partido}
-                </p>
-                <p>
-                  <strong>Estado:</strong> {candidate.activo ? 'Activo' : 'Inactivo'}
-                </p>
-
-                <button
-                  onClick={() => handleVote(candidate.id)}
-                  disabled={loadingVote || hasVote || !candidate.activo}
-                >
-                  {loadingVote
-                    ? 'Procesando voto...'
-                    : hasVote
-                    ? 'Ya votaste'
-                    : !candidate.activo
-                    ? 'No disponible'
-                    : 'Votar'}
-                </button>
-              </div>
-            ))}
+        {(message || error) && (
+          <div className="voter-alerts">
+            {message && <div className="voter-alert voter-alert--success">{message}</div>}
+            {error && <div className="voter-alert voter-alert--error">{error}</div>}
           </div>
         )}
-      </section>
+
+        <div className="voter-content">
+          {activeSection === 'estado' && (
+            <VoteStatusCard myVote={myVote} loading={loadingMyVote} />
+          )}
+
+          {activeSection === 'candidatos' && (
+            <CandidatesVotingModule
+              candidates={candidates}
+              loadingCandidates={loadingCandidates}
+              loadingVote={loadingVote}
+              myVote={myVote}
+              onVote={handleVote}
+            />
+          )}
+        </div>
+      </main>
     </div>
   );
 }

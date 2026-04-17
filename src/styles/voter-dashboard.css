@@ -1,0 +1,263 @@
+* {
+  box-sizing: border-box;
+}
+
+.voter-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  background: #f4f7fb;
+}
+
+.voter-sidebar {
+  background: linear-gradient(180deg, #0f172a 0%, #16213a 100%);
+  color: #fff;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.voter-sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.voter-sidebar__brand h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.voter-sidebar__brand p {
+  margin: 4px 0 0;
+  color: #b6c2d9;
+  font-size: 14px;
+}
+
+.voter-brand-badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #10b981;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.voter-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.voter-nav-btn {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #dbe5f6;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.voter-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.voter-nav-btn.active {
+  background: #10b981;
+  color: #fff;
+  font-weight: 600;
+}
+
+.voter-logout-btn {
+  margin-top: auto;
+  border: none;
+  background: #ef4444;
+  color: #fff;
+  padding: 14px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.voter-main {
+  padding: 28px;
+}
+
+.voter-header {
+  margin-bottom: 24px;
+}
+
+.voter-header h1 {
+  margin: 0;
+  font-size: 30px;
+  color: #172033;
+}
+
+.voter-header p {
+  margin: 8px 0 0;
+  color: #64748b;
+}
+
+.voter-alerts {
+  margin-bottom: 18px;
+}
+
+.voter-alert {
+  padding: 14px 16px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.voter-alert--success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.voter-alert--error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.voter-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.voter-card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+  border: 1px solid #e7edf5;
+}
+
+.voter-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.voter-section-head h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.voter-section-head p {
+  margin: 6px 0 0;
+  color: #64748b;
+}
+
+.vote-summary {
+  border-radius: 16px;
+  padding: 22px;
+}
+
+.vote-summary.success {
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+}
+
+.vote-summary.pending {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.vote-summary h3 {
+  margin: 10px 0;
+}
+
+.vote-badge {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #10b981;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.vote-badge.pending {
+  background: #3b82f6;
+}
+
+.candidate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.candidate-card {
+  border: 1px solid #e5edf5;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+
+.candidate-image {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+}
+
+.candidate-image--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.candidate-body {
+  padding: 18px;
+}
+
+.candidate-body h3 {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.vote-btn {
+  width: 100%;
+  border: none;
+  background: #10b981;
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+.vote-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1024px) {
+  .voter-shell {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .voter-main {
+    padding: 16px;
+  }
+
+  .voter-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
