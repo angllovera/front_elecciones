@@ -87,3 +87,99 @@ export async function getVoters(token: string) {
 
   return data;
 }
+
+export async function createCandidate(
+  token: string,
+  candidateData: {
+    nombre: string;
+    partido: string;
+    fotoUrl?: string;
+  },
+) {
+  const response = await fetch('http://localhost:3000/candidates', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(candidateData),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Error al registrar candidato');
+  }
+
+  return data;
+}
+
+export async function getCandidates(token: string) {
+  const response = await fetch('http://localhost:3000/candidates', {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Error al obtener candidatos');
+  }
+
+  return data;
+}
+
+export async function voteCandidate(token: string, candidateId: number) {
+  const response = await fetch('http://localhost:3000/votes', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ candidateId }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Error al emitir el voto');
+  }
+
+  return data;
+}
+
+export async function getMyVote(token: string) {
+  const response = await fetch('http://localhost:3000/votes/me', {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Error al obtener voto');
+  }
+
+  return data;
+}
+
+export async function getResults(token: string) {
+  const response = await fetch('http://localhost:3000/votes/results', {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Error al obtener resultados');
+  }
+
+  return data;
+}
