@@ -1,14 +1,18 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from '../components/ProtectedRoute';
 import AdminDashboard from '../pages/AdminDashboard';
-import LoginPage from '../pages/LoginPage';
+import AdminLoginPage from '../pages/AdminLoginPage';
+import HomePage from '../pages/HomePage';
 import VoterDashboard from '../pages/VoterDashboard';
+import VoterLoginPage from '../pages/VoterLoginPage';
 
 function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<LoginPage />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login/admin" element={<AdminLoginPage />} />
+        <Route path="/login/votante" element={<VoterLoginPage />} />
 
         <Route
           path="/admin"
