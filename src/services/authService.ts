@@ -1,12 +1,13 @@
 import type { AuthResponse } from "../types/auth";
 
-const API_URL = "http://localhost:3000/auth";
+const API_URL = "http://localhost:3000";
+const AUTH_URL = `${API_URL}/auth`;
 
 export async function loginAdmin(
   email: string,
   password: string,
 ): Promise<AuthResponse> {
-  const response = await fetch(`${API_URL}/login-admin`, {
+  const response = await fetch(`${AUTH_URL}/login-admin`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -27,7 +28,7 @@ export async function loginVoter(
   carnet: string,
   fechaNacimiento: string,
 ): Promise<AuthResponse> {
-  const response = await fetch(`${API_URL}/login-voter`, {
+  const response = await fetch(`${AUTH_URL}/login-voter`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -53,7 +54,7 @@ export async function createVoter(
     fechaNacimiento: string;
   },
 ) {
-  const response = await fetch(`${API_URL}/create-voter`, {
+  const response = await fetch(`${AUTH_URL}/create-voter`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -72,7 +73,7 @@ export async function createVoter(
 }
 
 export async function getVoters(token: string) {
-  const response = await fetch(`${API_URL}/voters`, {
+  const response = await fetch(`${AUTH_URL}/voters`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -96,7 +97,7 @@ export async function createCandidate(
     fotoUrl?: string;
   },
 ) {
-  const response = await fetch("http://localhost:3000/candidates", {
+  const response = await fetch(`${API_URL}/candidates`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -115,7 +116,7 @@ export async function createCandidate(
 }
 
 export async function getCandidates(token: string) {
-  const response = await fetch("http://localhost:3000/candidates", {
+  const response = await fetch(`${API_URL}/candidates`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -132,7 +133,7 @@ export async function getCandidates(token: string) {
 }
 
 export async function voteCandidate(token: string, candidateId: number) {
-  const response = await fetch("http://localhost:3000/votes", {
+  const response = await fetch(`${API_URL}/votes`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -151,7 +152,7 @@ export async function voteCandidate(token: string, candidateId: number) {
 }
 
 export async function getMyVote(token: string) {
-  const response = await fetch("http://localhost:3000/votes/me", {
+  const response = await fetch(`${API_URL}/votes/me`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -168,7 +169,7 @@ export async function getMyVote(token: string) {
 }
 
 export async function getResults(token: string) {
-  const response = await fetch("http://localhost:3000/votes/results", {
+  const response = await fetch(`${API_URL}/votes/results`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -185,7 +186,7 @@ export async function getResults(token: string) {
 }
 
 export async function getBlockchainChain(token: string) {
-  const response = await fetch("http://localhost:3000/blockchain/chain", {
+  const response = await fetch(`${API_URL}/blockchain/chain`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -202,7 +203,7 @@ export async function getBlockchainChain(token: string) {
 }
 
 export async function validateBlockchain(token: string) {
-  const response = await fetch("http://localhost:3000/blockchain/validate", {
+  const response = await fetch(`${API_URL}/blockchain/validate`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,

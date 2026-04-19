@@ -25,7 +25,7 @@ interface BlockchainModuleProps {
 }
 
 function shortenHash(hash: string) {
-  if (!hash) return '';
+  if (!hash) return "";
   if (hash.length <= 18) return hash;
   return `${hash.slice(0, 12)}...${hash.slice(-10)}`;
 }
@@ -50,7 +50,7 @@ function BlockchainModule({
 
   const handleTamper = async (blockId: number) => {
     const confirmed = window.confirm(
-      '¿Deseas alterar este bloque para probar la validación de la blockchain?',
+      "¿Deseas alterar este bloque para probar la validación de la blockchain?",
     );
 
     if (!confirmed) return;
@@ -79,25 +79,31 @@ function BlockchainModule({
 
         <div className="mini-stat-card">
           <span>Último índice</span>
-          <strong>{lastBlock ? lastBlock.index : '-'}</strong>
+          <strong>{lastBlock ? lastBlock.index : "-"}</strong>
         </div>
 
         <div className="mini-stat-card">
           <span>Dificultad actual</span>
-          <strong>{lastBlock ? lastBlock.difficulty : '-'}</strong>
+          <strong>{lastBlock ? lastBlock.difficulty : "-"}</strong>
         </div>
 
         <div className="mini-stat-card">
           <span>Estado</span>
-          <strong className={validation?.valid ? 'text-success' : 'text-danger'}>
-            {validation ? (validation.valid ? 'Válida' : 'Inválida') : 'Sin validar'}
+          <strong
+            className={validation?.valid ? "text-success" : "text-danger"}
+          >
+            {validation
+              ? validation.valid
+                ? "Válida"
+                : "Inválida"
+              : "Sin validar"}
           </strong>
         </div>
       </div>
 
       <div style={{ marginBottom: 20 }}>
         {validation ? (
-          <div className={validation.valid ? 'alert success' : 'alert error'}>
+          <div className={validation.valid ? "alert success" : "alert error"}>
             {validation.message}
           </div>
         ) : (
@@ -118,28 +124,32 @@ function BlockchainModule({
             return (
               <div
                 key={block.id}
-                className={isGenesis ? 'block-card genesis-block' : 'block-card'}
+                className={
+                  isGenesis ? "block-card genesis-block" : "block-card"
+                }
               >
                 <div className="block-card__top">
                   <div>
-                    <h3>{isGenesis ? 'Bloque Génesis' : `Bloque #${block.index}`}</h3>
+                    <h3>
+                      {isGenesis ? "Bloque Génesis" : `Bloque #${block.index}`}
+                    </h3>
                     <p className="block-subtitle">
                       {isGenesis
-                        ? 'Primer bloque de la cadena'
-                        : 'Bloque generado a partir de un voto'}
+                        ? "Primer bloque de la cadena"
+                        : "Bloque generado a partir de un voto"}
                     </p>
                   </div>
 
                   <div className="block-actions">
                     <span className="votes-chip">ID {block.id}</span>
 
-                    {!isGenesis && (
+                    {!isGenesis && import.meta.env.DEV && (
                       <button
                         className="danger-btn"
                         onClick={() => void handleTamper(block.id)}
                         disabled={loadingAction}
                       >
-                        {loadingAction ? 'Alterando...' : 'Alterar bloque'}
+                        {loadingAction ? "Alterando..." : "Alterar bloque"}
                       </button>
                     )}
                   </div>
@@ -186,7 +196,9 @@ function BlockchainModule({
                   <div className="block-full">
                     <strong>Previous Hash</strong>
                     <div className="hash-box">
-                      <p className="hash-text">{shortenHash(block.previousHash)}</p>
+                      <p className="hash-text">
+                        {shortenHash(block.previousHash)}
+                      </p>
                     </div>
                   </div>
 
@@ -196,14 +208,14 @@ function BlockchainModule({
                       <p className="hash-text">{shortenHash(block.hash)}</p>
                       <span
                         className={
-                          block.hash.startsWith('0'.repeat(block.difficulty))
-                            ? 'hash-prefix-ok'
-                            : 'hash-prefix-bad'
+                          block.hash.startsWith("0".repeat(block.difficulty))
+                            ? "hash-prefix-ok"
+                            : "hash-prefix-bad"
                         }
                       >
-                        {block.hash.startsWith('0'.repeat(block.difficulty))
+                        {block.hash.startsWith("0".repeat(block.difficulty))
                           ? `Cumple dificultad (${block.difficulty})`
-                          : 'No cumple dificultad'}
+                          : "No cumple dificultad"}
                       </span>
                     </div>
                   </div>
