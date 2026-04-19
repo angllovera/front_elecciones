@@ -96,10 +96,10 @@ export async function createCandidate(
     fotoUrl?: string;
   },
 ) {
-  const response = await fetch('http://localhost:3000/candidates', {
-    method: 'POST',
+  const response = await fetch("http://localhost:3000/candidates", {
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(candidateData),
@@ -108,15 +108,15 @@ export async function createCandidate(
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.message || 'Error al registrar candidato');
+    throw new Error(data.message || "Error al registrar candidato");
   }
 
   return data;
 }
 
 export async function getCandidates(token: string) {
-  const response = await fetch('http://localhost:3000/candidates', {
-    method: 'GET',
+  const response = await fetch("http://localhost:3000/candidates", {
+    method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -125,17 +125,17 @@ export async function getCandidates(token: string) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.message || 'Error al obtener candidatos');
+    throw new Error(data.message || "Error al obtener candidatos");
   }
 
   return data;
 }
 
 export async function voteCandidate(token: string, candidateId: number) {
-  const response = await fetch('http://localhost:3000/votes', {
-    method: 'POST',
+  const response = await fetch("http://localhost:3000/votes", {
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({ candidateId }),
@@ -144,15 +144,15 @@ export async function voteCandidate(token: string, candidateId: number) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.message || 'Error al emitir el voto');
+    throw new Error(data.message || "Error al emitir el voto");
   }
 
   return data;
 }
 
 export async function getMyVote(token: string) {
-  const response = await fetch('http://localhost:3000/votes/me', {
-    method: 'GET',
+  const response = await fetch("http://localhost:3000/votes/me", {
+    method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -161,15 +161,15 @@ export async function getMyVote(token: string) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.message || 'Error al obtener voto');
+    throw new Error(data.message || "Error al obtener voto");
   }
 
   return data;
 }
 
 export async function getResults(token: string) {
-  const response = await fetch('http://localhost:3000/votes/results', {
-    method: 'GET',
+  const response = await fetch("http://localhost:3000/votes/results", {
+    method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -178,7 +178,66 @@ export async function getResults(token: string) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.message || 'Error al obtener resultados');
+    throw new Error(data.message || "Error al obtener resultados");
+  }
+
+  return data;
+}
+
+export async function getBlockchainChain(token: string) {
+  const response = await fetch("http://localhost:3000/blockchain/chain", {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Error al obtener la cadena");
+  }
+
+  return data;
+}
+
+export async function validateBlockchain(token: string) {
+  const response = await fetch("http://localhost:3000/blockchain/validate", {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Error al validar la blockchain");
+  }
+
+  return data;
+}
+
+export async function tamperBlock(
+  token: string,
+  payload: {
+    blockId: number;
+    newData: Record<string, any>;
+  },
+) {
+  const response = await fetch(`${API_URL}/blockchain/tamper`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Error al alterar bloque");
   }
 
   return data;

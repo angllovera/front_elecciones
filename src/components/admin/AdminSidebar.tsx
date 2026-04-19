@@ -1,4 +1,9 @@
-type AdminSection = 'resumen' | 'votantes' | 'candidatos' | 'resultados';
+type AdminSection =
+  | 'resumen'
+  | 'votantes'
+  | 'candidatos'
+  | 'resultados'
+  | 'blockchain';
 
 interface AdminSidebarProps {
   activeSection: AdminSection;
@@ -48,6 +53,13 @@ function AdminSidebar({
           onClick={() => onChangeSection('resultados')}
         >
           Resultados
+        </button>
+
+        <button
+          className={activeSection === 'blockchain' ? 'nav-btn active' : 'nav-btn'}
+          onClick={() => onChangeSection('blockchain')}
+        >
+          Blockchain
         </button>
       </nav>
 
